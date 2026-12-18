@@ -1,23 +1,38 @@
 
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+name: Build OG GAMING CAFE APK
 
-    <uses-permission android:name="android.permission.INTERNET" />
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
-    <application
-        android:label="OG GAMING CAFE"
-        android:allowBackup="false"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+    steps:
+      - uses: actions/checkout@v4
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-        </activity>
-    </application>
-</manifest>
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OG-GAMING-CAFE-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
